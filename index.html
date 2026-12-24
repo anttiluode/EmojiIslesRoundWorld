@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Emoji Isles: Round World</title><link rel="stylesheet" href="style.css"><link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐰</text></svg>"></head>
+<body>
+<canvas id="gl"></canvas>
+<div id="menu"><h1>Emoji Isles</h1><p class="sub">Round World</p><p id="pitch">Six gates have been shut by humans.<br>All of them are called Bob or Alice.<br>Make friends. Make them laugh.</p><button id="go" class="big">Play</button><button id="fresh" class="plain" hidden>Start again from the beginning</button><p class="keys">Walk <b>W A S D</b> or arrows · Look: <b>drag</b> · Jump <b>Space</b> · Talk <b>E</b> · Treat <b>F</b> · Friends <b>Tab</b> · Sound <b>M</b></p></div>
+<div id="hud" hidden>
+  <div id="stats"><span id="lv"></span><span class="bar"><i id="xp"></i></span><span id="purse"></span></div>
+  <div id="goal"><b id="arrow">➤</b><span id="gtext"></span></div>
+  <div id="btns"><button id="b-friends">Friends</button><button id="b-sound" aria-label="Sound">🔈</button></div>
+  <div id="toasts"></div><div id="prompt" hidden></div>
+  <div id="stick"><i></i></div><button id="t-jump" class="t">⬆️</button><button id="t-act" class="t">💬</button>
+</div>
+<div id="talk" hidden><div id="t-face"></div><div><b id="t-who"></b><p id="t-say"></p><div id="t-opts"></div></div></div>
+<div id="battle" hidden>
+  <div id="foe"><div class="row"><b id="f-name"></b><span id="f-mood" class="chip"></span></div><div class="bar big"><i id="f-hp"></i><span id="f-num"></span></div><p id="f-next"></p></div>
+  <div id="mine"><div id="say"></div><div class="row"><b id="m-name"></b><span id="m-joy"></span></div><div class="bar big"><i id="m-hp"></i><span id="m-num"></span></div><div id="moves"></div></div>
+</div>
+<div id="panel" hidden><div id="sheet"></div></div>
+<script src="lib/three.min.js"></script><script src="js/story.js"></script><script src="js/battle.js"></script><script src="js/world.js"></script><script src="js/models.js"></script><script src="js/game.js"></script>
+</body></html>

@@ -1,0 +1,8 @@
+// node tests/reach.js : on the planet everybody gets, can you walk (and jump) to every single thing?
+const { create, V } = require("../js/world.js"), T = 1 / 30;
+const W0 = create(7), bad = [], how = { walk: 0, jump: 0 };
+function attempt(id, a, jump, gifts) { const W = create(7), q = W.items[id], P = W.P; W.me.gifts = gifts; P.n = V.step(q.n, V.turn(V.any(q.n), q.n, a), 5); P.h = W.floor(P.n); P.y = 0; for (let t = 0; t < 4; t += T) { P.c = V.toward(P.n, q.n); W.step(T, { x: 0, y: V.dist(P.n, q.n) > 0.3 ? 1 : 0, jump: jump && t % 1.5 < 0.7 }); if (q.got) return true; } return false; }
+W0.items.forEach((q, id) => { for (const jump of [false, true]) for (let k = 0; k < 6; k++) if (attempt(id, k * 1.047, jump, [])) { how[jump ? "jump" : "walk"]++; return; } let late = false; for (let k = 0; k < 6 && !late; k++) late = attempt(id, k * 1.047, true, ["skates", "umbrella", "goggles", "balloons"]); bad.push(`${q.k} ${q.e} #${id} in ${W0.land(q.n)}, ${(q.h - W0.floor(q.n)).toFixed(1)} above ground${late ? " (reachable later, with gifts)" : " NEVER"}`); });
+console.log(`${W0.items.length} things: ${how.walk} by walking, ${how.jump} need a jump, ${bad.length} not at first`); bad.forEach((b) => console.log("  " + b));
+const stuckBeast = W0.beasts.filter((b) => { for (let k = 0; k < 6; k++) { const W = create(7), P = W.P; P.n = V.step(b.n, V.turn(V.any(b.n), b.n, k), 10); P.h = W.floor(P.n); for (let t = 0; t < 5; t += T) { P.c = V.toward(P.n, b.n); W.step(T, { x: 0, y: 1, jump: false }); if (V.dist(P.n, b.n) < 3.4) return false; } } return true; });
+console.log(`${W0.beasts.length} creatures: ${stuckBeast.length} cannot be reached`, stuckBeast.map((b) => b.key).join()); if (bad.some((b) => /NEVER/.test(b)) || stuckBeast.length) process.exitCode = 1;

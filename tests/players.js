@@ -1,0 +1,16 @@
+// Pretend players for the talks at the gates
+const B = require("../js/battle.js"), S = require("../js/story.js");
+const best = (l, f) => l.reduce((a, b) => (f(b) > f(a) ? b : a));
+const P = {
+  random: (b, o, r) => o[Math.floor(r() * o.length)],
+  masher: (b, o) => o.find((x) => x.t === "move") || o[0],                    // always the first button
+  casual: (b, o, r) => { if (b.next.k === "boom" && r() < 0.7) { const x = o.find((x) => x.t === "block"); if (x) return x; } const j = o.find((x) => x.t === "joy"); if (j && r() < 0.6) return j; const f = B.me(b); if (f.hp < f.max * 0.3) { const t = o.find((x) => x.t === "treat"); if (t && r() < 0.7) return t; } const m = o.filter((x) => x.t === "move"); if (m.length && r() < 0.85) return r() < 0.75 ? best(m, (x) => B.power(b, x.i)) : m[0]; return o[Math.floor(r() * o.length)]; },
+  careful: (b, o) => { const f = B.me(b), m = o.filter((x) => x.t === "move"), sw = o.filter((x) => x.t === "swap"), has = (t) => o.find((x) => x.t === t), fit = (i) => { const x = b.team[i]; return Math.max(B.edge(x.sp.style, b.mood), 0.85 * B.edge(x.sp.second, b.mood)) - (B.edge(b.mood, x.sp.style) > 1 ? 0.35 : 0) + 0.5 * x.hp / x.max; };
+    if (!m.length) return best(sw, (x) => fit(x.i)); const top = best(m, (x) => B.power(b, x.i)); if (b.next.k === "boom") return has("joy") && f.sp.joy === "nap" ? has("joy") : has("block"); if (has("joy") && b.next.k !== "guard") return has("joy"); if (b.hp < B.power(b, top.i)) return top;
+    if (B.threat(b) >= f.hp || f.hp < f.max * 0.3) { if (has("treat") && B.threat(b) < f.hp + f.max * 0.5) return has("treat"); if (sw.length) return best(sw, (x) => fit(x.i)); return has("block"); }
+    if (b.next.k === "guard" && has("treat") && f.hp < f.max * 0.6) return has("treat"); if (sw.length) { const s = best(sw, (x) => fit(x.i)); if (fit(s.i) > fit(b.on) + (b.next.k === "guard" || f.lock ? 0.2 : 0.75)) return s; } return top; },
+};
+function play(gate, team, lvl, treats, seed, who) { const b = B.start(gate, team, lvl, treats, seed), r = B.rng(seed * 7 + 1); let n = 0; while (!b.over && n++ < 200) { const o = B.options(b); if (!B.act(b, P[who](b, o, r))) throw Error("refused"); } return { win: b.over === "win", rounds: n, used: b.used, b }; }
+module.exports = { P, play };
+if (require.main === module) { const LV = (process.argv[2] || "2,4,6,8,10,12").split(",").map(Number), lands = ["meadow", "forest", "candy", "dunes", "frost", "rainbow"], N = 1200; console.log("gate lvl | " + Object.keys(P).map((k) => k.padEnd(14)).join(""));
+  for (let g = 0; g < 6; g++) { const pool = Object.keys(S.SPECIES).filter((k) => lands.indexOf(S.SPECIES[k].home) <= g && S.SPECIES[k].r < 4); let row = `  ${g + 1}   ${LV[g]}  | `; for (const w in P) { let win = 0, rd = 0; for (let s = 1; s <= N; s++) { const r = B.rng(s + g * 9999), t = []; if (w === "careful") for (const st of ["cute", "bonk", "chaos"]) { const c = pool.filter((k) => S.SPECIES[k].style === st); t.push(c[Math.floor(r() * c.length)]); } else while (t.length < 3) { const k = pool[Math.floor(r() * pool.length)]; if (!t.includes(k)) t.push(k); } const x = play(g, t, LV[g], 3, s, w); win += x.win; rd += x.rounds; } row += `${String(Math.round(win / N * 100)).padStart(3)}% ${(rd / N).toFixed(0).padStart(3)} turns `; } console.log(row); } }
